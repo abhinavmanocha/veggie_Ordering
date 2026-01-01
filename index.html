@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veggie Order Form</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f4f7f6;
+        }
+
+        h2 {
+            color: #2e7d32;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .date-display {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .item-row {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        label {
+            font-weight: 600;
+            flex: 1;
+        }
+
+        input {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .unit {
+            font-size: 0.85em;
+            color: #666;
+            margin-left: 5px;
+            width: 60px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        #summary {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            display: none;
+            white-space: pre-wrap;
+            border: 1px dashed #2e7d32;
+            font-family: monospace;
+        }
+        
+        /* Hidden textarea for copying */
+        #copy-helper {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h2 id="main-title">🥕 Veggie Order</h2>
+    <div id="date-subtitle" class="date-display"></div>
+
+    <div id="order-form">
+        <div class="item-row">
+            <label>Lemons</label>
+            <input type="number" id="lemons" placeholder="0">
+            <span class="unit">lb</span>
+        </div>
+        <div class="item-row">
+            <label>Tomatoes</label>
+            <input type="number" id="tomatoes" placeholder="0">
+            <span class="unit">boxes</span>
+        </div>
+        <div class="item-row">
+            <label>Celery</label>
+            <input type="number" id="celery" placeholder="0">
+            <span class="unit">bunches</span>
+        </div>
+        <div class="item-row">
+            <label>Red Onion</label>
+            <input type="number" id="red_onion" placeholder="0">
+            <span class="unit">bags</span>
+        </div>
+        <div class="item-row">
+            <label>Red Bell Pepper</label>
+            <input type="number" id="peppers" placeholder="0">
+            <span class="unit">lb</span>
+        </div>
+        <div class="item-row">
+            <label>Carrot Sticks</label>
+            <input type="number" id="carrots" placeholder="0">
+            <span class="unit">bags</span>
+        </div>
+        <div class="item-row">
+            <label>Mushrooms</label>
+            <input type="number" id="mushrooms" placeholder="0">
+            <span class="unit">box</span>
+        </div>
+        <div class="item-row">
+            <label>Spinach</label>
+            <input type="number" id="spinach" placeholder="0">
+            <span class="unit">bag</span>
+        </div>
+        
+        <button onclick="generateSummary()">Copy Order Summary</button>
+        
+        <div id="summary"></div>
+        <textarea id="copy-helper"></textarea>
+    </div>
+
+    <script>
+        // Function to get formatted date MMM DD
+        function getFormattedDate() {
+            const date = new Date();
+            const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+            const mmm = months[date.getMonth()];
+            const dd = String(date.getDate()).padStart(2, '0');
+            return `${mmm}/${dd}`;
+        }
+
+        // Set the date on page load
+        window.onload = function() {
+            document.getElementById('date-subtitle').innerText = `(${getFormattedDate()})`;
+        };
+
+        function generateSummary() {
+            const dateStr = getFormattedDate();
+            const items = [
+                { id: 'lemons', name: 'Lemons', unit: 'lb' },
+                { id: 'tomatoes', name: 'Tomatoes', unit: 'boxes' },
+                { id: 'celery', name: 'Celery', unit: 'bunches' },
+                { id: 'red_onion', name: 'Red Onion', unit: 'bags' },
+                { id: 'peppers', name: 'Red Bell Pepper', unit: 'lb' },
+                { id: 'carrots', name: 'Carrot Sticks', unit: 'bags' },
+                { id: 'mushrooms', name: 'Mushrooms', unit: 'box' },
+                { id: 'spinach', name: 'Spinach', unit: 'bag' }
+            ];
+
+            let summaryText = `VEGGIE ORDER (${dateStr}):\n`;
+            let hasItems = false;
+
+            items.forEach(item => {
+                const el = document.getElementById(item.id);
+                if (el) {
+                    const val = el.value;
+                    if (val && val > 0) {
+                        summaryText += `- ${item.name}: ${val} ${item.unit}\n`;
+                        hasItems = true;
+                    }
+                }
+            });
+
+            if (!hasItems) {
+                const summaryDiv = document.getElementById('summary');
+                summaryDiv.style.display = 'block';
+                summaryDiv.innerText = "Please enter at least one quantity.";
+                summaryDiv.style.backgroundColor = "#ffebee";
+                summaryDiv.style.borderColor = "#c62828";
+                return;
+            }
+
+            // Reliable Copy Method
+            const copyHelper = document.getElementById('copy-helper');
+            copyHelper.value = summaryText;
+            copyHelper.select();
+            copyHelper.setSelectionRange(0, 99999); 
+
+            try {
+                document.execCommand('copy');
+                const summaryDiv = document.getElementById('summary');
+                summaryDiv.style.display = 'block';
+                summaryDiv.style.backgroundColor = "#e8f5e9";
+                summaryDiv.style.borderColor = "#2e7d32";
+                summaryDiv.innerText = "COPIED TO CLIPBOARD:\n\n" + summaryText;
+            } catch (err) {
+                console.error('Unable to copy', err);
+                const summaryDiv = document.getElementById('summary');
+                summaryDiv.style.display = 'block';
+                summaryDiv.innerText = "Manual Copy:\n\n" + summaryText;
+            }
+        }
+    </script>
+</body>
+</html>
